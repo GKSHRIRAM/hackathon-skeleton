@@ -11,9 +11,15 @@ import { loginLimit } from "./rate-limit"; // SECURITY FIX [H-3]: rate-limit log
 // A missing NEXTAUTH_SECRET causes NextAuth to use an insecure fallback in dev
 // and throw cryptic errors in production. Catch it early.
 if (!process.env.NEXTAUTH_SECRET || process.env.NEXTAUTH_SECRET.length < 32) {
-  throw new Error(
-    "NEXTAUTH_SECRET is missing or too short. Generate one with: openssl rand -base64 32"
-  );
+  const msg =
+    "⚠️  NEXTAUTH_SECRET is missing or too short. Generate one with:\n" +
+    "   PowerShell: [Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32))\n" +
+    "   Mac/Linux:  openssl rand -base64 32";
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(msg);
+  } else {
+    console.error(msg);
+  }
 }
 
 // SECURITY FIX [L-2]: Warn at startup if Google OAuth env vars are missing

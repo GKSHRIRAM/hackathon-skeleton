@@ -64,34 +64,48 @@ Auth · Database · API Routes · Middleware — all wired up, security-hardened
 
 ## ⚡ Quick Start
 
+> **First time?** Follow the detailed [SETUP.md](./SETUP.md) guide — it walks you through every credential step by step.
 ### 1. Clone & install
 
 ```bash
 git clone https://github.com/GKSHRIRAM/hackathon-skeleton
 cd hackathon-skeleton
-npm install
+npm install          # Prisma Client is auto-generated via postinstall
 ```
 
 ### 2. Set up environment variables
 
 ```bash
+# Windows (PowerShell)
+copy .env.local.example .env.local
+copy .env.example .env
+
+# Mac / Linux
 cp .env.local.example .env.local
+cp .env.example .env
 ```
 
-Edit `.env.local`:
+Edit **both** `.env.local` and `.env`:
 
 ```env
 # PostgreSQL — use Neon.tech for a free cloud database
 DATABASE_URL="postgresql://user:password@host:5432/dbname"
-
-# Generate with: openssl rand -base64 32
-NEXTAUTH_SECRET="your-32-char-secret"
-NEXTAUTH_URL="http://localhost:3000"
-
-# Google OAuth (optional — skip if not using Google login)
-GOOGLE_CLIENT_ID="your-google-client-id"
-GOOGLE_CLIENT_SECRET="your-google-client-secret"
 ```
+
+Generate a `NEXTAUTH_SECRET` (pick one):
+
+```bash
+# PowerShell (Windows)
+[Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+
+# Mac / Linux
+openssl rand -base64 32
+
+# Node.js (any OS)
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+
+> **Note:** Prisma CLI reads `.env` (not `.env.local`), so `DATABASE_URL` must be in `.env` for `db:push` to work.
 
 ### 3. Set up the database
 
